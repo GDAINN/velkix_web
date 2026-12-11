@@ -129,29 +129,20 @@ a{color:inherit}
 @keyframes bob{50%{transform:translateY(6px)}}
 @media (max-height:560px){.alt,.cue{display:none}}
 
-/* celular: vídeo em cima, texto embaixo, mesmo scroll */
+/* hero estático (celular) */
 .static-hero{display:none}
 @media (max-width:720px),(orientation:portrait) and (max-width:1024px),(orientation:portrait) and (pointer:coarse),(orientation:landscape) and (pointer:coarse) and (max-height:560px){
-  .hero{height:430vh}
-  .stage{background-color:var(--cal);background-size:100% auto;background-position:50% 0}
-  .stage video{height:62%;bottom:auto}
-  .stage::after{content:"";position:absolute;left:0;right:0;top:calc(62% - 48px);height:48px;background:linear-gradient(rgba(241,236,226,0),var(--cal));pointer-events:none;z-index:1}
-  .scrim{display:none}
-  .band,.b-left,.b-right{left:20px;right:20px;top:auto;bottom:calc(24px + env(safe-area-inset-bottom));width:auto;transform:none;text-align:left;text-shadow:none}
-  .band::before{display:none}
-  .band h1,.band h2{font-size:clamp(2.1rem,10.5vw,3.2rem)}
-  .band p{font-size:1rem;margin-top:10px}
-  .band .kick{margin-bottom:10px}
-  .b-settle{flex-direction:column;align-items:flex-start;gap:12px;padding:0}
-  .settle-l,.settle-r{width:auto;text-align:left}
-  .settle-l::before,.settle-r::before{display:none}
-  .settle-l h2{font-size:clamp(2.6rem,13vw,3.6rem)}
-  .settle-l h2 .w{display:inline-block}
-  .settle-r .ctas{flex-direction:row;justify-content:flex-start;align-items:center}
-  .alt{top:84px;right:12px;transform:none;flex-direction:row;gap:8px}
-  .alt-track,.tag2{display:none}
-  .cue{bottom:auto;top:calc(62% - 40px);z-index:2}
+  .hero{display:none}
+  .static-hero{display:block;position:relative;min-height:100svh;padding:110px 0 var(--s5);background:var(--cal)}
 }
+.static-hero .ph{position:relative;margin-top:var(--s4);border-radius:var(--r);overflow:hidden;aspect-ratio:4/3}
+.static-hero .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 70%}
+.static-hero h1{font:900 clamp(3rem,15vw,5rem)/.9 var(--f-disp);text-transform:uppercase;color:var(--azul)}
+.static-hero p{font-size:var(--t-lg);margin-top:var(--s2);max-width:34ch}
+.static-hero .ctas{display:flex;gap:var(--s1);flex-wrap:wrap;margin-top:var(--s3)}
+.static-hero .ctas .btn{flex:1 1 auto}
+.static-hero .tagline{display:flex;justify-content:space-between;margin-top:var(--s2);color:var(--tinta-2)}
+
 /* seções */
 section{position:relative}
 .sec{padding:var(--s8) 0}
@@ -394,7 +385,16 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
     </div>
   </section>
 
-  
+  <section class="static-hero" aria-label="Apresentação">
+    <div class="wrap">
+      <span class="kick mono">Coleção Ouro · Lote 07</span>
+      <h1 style="margin-top:var(--s2)">Feita aqui. Do fio à caixa.</h1>
+      <p>Algodão de 240 g/m² e gola canelada de 3 cm, costurados na nossa oficina em Salvador.</p>
+      <div class="ph"><img src="assets/hero-ending.jpg" alt="Camiseta creme com gola azul estendida sobre a bancada de madeira, diante de uma janela azul aberta para o centro histórico" width="1920" height="1080"></div>
+      <div class="tagline mono"><span>Lote 07 · 1.200 peças</span><span>Salvador, BA</span></div>
+      <div class="ctas"><a class="btn btn-cta" href="#colecao">Ver a coleção</a><a class="btn btn-line" href="#revenda">Quero revender</a></div>
+    </div>
+  </section>
 </header>
 
 <main id="main" tabindex="-1">
@@ -604,7 +604,7 @@ function rng(seed){var s=seed>>>0;return function(){s=(s*1664525+1013904223)>>>0
 var REDUCED=matchMedia('(prefers-reduced-motion: reduce)');
 var GATES=['(max-width: 720px)','(orientation: portrait) and (max-width: 1024px)','(orientation: portrait) and (pointer: coarse)','(orientation: landscape) and (pointer: coarse) and (max-height: 560px)'];
 var MQLS=GATES.map(function(q){return matchMedia(q)});
-var isStatic=function(){return false};
+var isStatic=function(){return MQLS.some(function(m){return m.matches})};
 var raf=function(fn){ if(document.hidden){fn(performance.now());return null} return requestAnimationFrame(fn)};
 
 /* ===== divisão do texto ===== */
@@ -628,8 +628,7 @@ var bands=[].slice.call(document.querySelectorAll('.band')).map(function(el){
   return {el:el,a:+el.dataset.a,b:+el.dataset.b,ramp:el.dataset.ramp?+el.dataset.ramp:0,op:-1,k:-1,ks:-1,kb:-1};
 });
 var altv=document.getElementById('altv'), altdot=document.getElementById('altdot'), tagbar=document.getElementById('tagbar'), tag=document.getElementById('tag'), tagline=document.getElementById('tagline'), cue=document.getElementById('cue');
-var PHONE=matchMedia('(max-width: 720px), (orientation: portrait) and (max-width: 1024px), (orientation: portrait) and (pointer: coarse)').matches;
-var VIDEO_URL=PHONE?'assets/hero-mobile.mp4':'assets/hero-scrub.mp4', POSTER=PHONE?'assets/hero-mobile-poster.jpg':'assets/hero-poster.jpg', VIDEO_BYTES=PHONE?4509023:13381161;
+var VIDEO_URL='assets/hero-scrub.mp4', POSTER='assets/hero-poster.jpg', VIDEO_BYTES=13381161;
 var duration=0, target=0, shown=0, rafId=null, lastTick=0, heroOn=true, loadK=0, loadStart=0;
 var seekBusy=false, pendingTime=null;
 var last={alt:'',line:'',bar:-1,dot:-1,done:null,cue:-1,altAt:0};
@@ -726,7 +725,6 @@ function bindVideo(){
   /* lê readyState no bind: o evento pode já ter passado */
   if(video.readyState>=1) ready(); else video.addEventListener('loadedmetadata',ready,{once:true});
   if(video.readyState>=4) hideLoader(); else video.addEventListener('canplaythrough',hideLoader,{once:true});
-  primeVideo();
   video.addEventListener('loadeddata',function(){ if(video.readyState>=3) hideLoader(); },{once:true});
 }
 async function loadBlob(){
@@ -747,18 +745,6 @@ async function loadBlob(){
   video.load(); bindVideo();
 }
 
-/* destrava o vídeo no celular: o iPhone só mostra os quadros de um vídeo que já tocou,
-   e o modo economia de bateria só deixa tocar depois de um toque na tela */
-var primed=false, primeEvs=['touchend','pointerdown','click','keydown'];
-function primeTry(){
-  if(primed||!video.getAttribute('src')) return;
-  var pr; try{pr=video.play()}catch(e){return}
-  if(pr&&pr.then){ pr.then(function(){ video.pause(); primed=true; primeEvs.forEach(function(ev){removeEventListener(ev,primeTry,true)}); seekBusy=false; requestSeek(shown*readDuration()); hideLoader(); }).catch(function(){}); }
-}
-function primeVideo(){
-  primeEvs.forEach(function(ev){addEventListener(ev,primeTry,{capture:true,passive:true})});
-  if(video.readyState>=2) primeTry(); else video.addEventListener('loadeddata',primeTry,{once:true});
-}
 var scrubOn=false;
 function enableScrub(){
   if(scrubOn) return; scrubOn=true;
